@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AppView, Ingredient, Recipe, UserStats, HealthFilter, ChefPersona } from './types';
+import { AppView, Ingredient, Recipe, UserStats, HealthFilter, ChefPersona, MealType } from './types';
 import CameraInput from './components/CameraInput';
 import IngredientEditor from './components/IngredientEditor';
 import RecipeList from './components/RecipeList';
@@ -7,8 +7,9 @@ import GreenScore from './components/GreenScore';
 import CookingMode from './components/CookingMode';
 import ScanningOverlay from './components/ScanningOverlay';
 import Confetti from './components/Confetti';
+import LanguageSelector from './components/LanguageSelector';
 import { analyzeImageForIngredients, generateRecipesFromIngredients } from './services/geminiService';
-import { ChefHat, ArrowLeft, RotateCcw } from 'lucide-react';
+import { ChefHat, ArrowLeft, RotateCcw, Volume2, VolumeX, HelpCircle, Settings } from 'lucide-react';
 
 const App: React.FC = () => {
   // State
@@ -21,6 +22,7 @@ const App: React.FC = () => {
   const [persona, setPersona] = useState<ChefPersona>('Professional');
   const [scannedImage, setScannedImage] = useState<string>('');
   const [showConfetti, setShowConfetti] = useState(false);
+  const [mealType, setMealType] = useState<MealType>('Any');
 
   // Persist stats in local storage with error handling
   const [stats, setStats] = useState<UserStats>(() => {
@@ -50,24 +52,61 @@ const App: React.FC = () => {
 
       const [_, detected] = await Promise.all([minTime, analysis]);
 
+      // Check if no ingredients were detected
+      if (!detected || detected.length === 0) {
+        alert("🤔 Hmm, I'm not seeing much. Is the fridge door fully open? Try another angle or add items manually!");
+        setView('INGREDIENT_EDIT');
+        setIngredients([]);
+        return;
+      }
+
       setIngredients(detected);
       setView('INGREDIENT_EDIT');
-    } catch (error) {
-      alert("Failed to analyze image. Please try again.");
+    } catch (error: any) {
+      // Friendly error messages based on error type
+      const errorMessage = error?.message?.toLowerCase() || '';
+
+      if (errorMessage.includes('blur') || errorMessage.includes('quality')) {
+        alert("📸 Image is a bit blurry. Could you take a clearer photo or manually add items?");
+      } else if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
+        alert("🌐 Network issue detected. Please check your connection and try again!");
+      } else {
+        alert("🤖 Something went wrong analyzing the image. Please try again or add items manually!");
+      }
       setView('LANDING');
     }
   };
 
   const handleConfirmIngredients = async () => {
+    // Check if any ingredients are selected
+    const selectedIngredients = ingredients.filter(i => i.selected);
+    if (selectedIngredients.length === 0) {
+      alert("🥗 Please select at least one ingredient to generate recipes!");
+      return;
+    }
+
     setView('GENERATING');
     setLoadingMsg('');
 
     try {
-      const generatedRecipes = await generateRecipesFromIngredients(ingredients, healthFilter, persona);
+      const generatedRecipes = await generateRecipesFromIngredients(ingredients, healthFilter, persona, mealType);
+
+      if (!generatedRecipes || generatedRecipes.length === 0) {
+        alert("🍳 Couldn't find recipes with these ingredients. Try adding more items or adjusting your preferences!");
+        setView('INGREDIENT_EDIT');
+        return;
+      }
+
       setRecipes(generatedRecipes);
       setView('RECIPES');
-    } catch (error) {
-      alert("Failed to generate recipes. Please try again.");
+    } catch (error: any) {
+      const errorMessage = error?.message?.toLowerCase() || '';
+
+      if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
+        alert("🌐 Network issue. Please check your connection and try again!");
+      } else {
+        alert("🤖 Something went wrong generating recipes. Our AI chef needs a moment - please try again!");
+      }
       setView('INGREDIENT_EDIT');
     }
   };
@@ -150,6 +189,8 @@ const App: React.FC = () => {
             setHealthFilter={setHealthFilter}
             persona={persona}
             setPersona={setPersona}
+            mealType={mealType}
+            setMealType={setMealType}
             onConfirm={handleConfirmIngredients}
             onCancel={resetApp}
             onDonate={handleDonate}
@@ -170,6 +211,7 @@ const App: React.FC = () => {
               recipes={recipes}
               onCook={handleCook}
               onReset={resetApp}
+              ingredients={ingredients}
             />
           </div>
         );

@@ -22,9 +22,11 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, onCook, expanded, onTog
     const [editedImageUrl, setEditedImageUrl] = useState<string | null>(null);
     const [editError, setEditError] = useState<string | null>(null);
 
-    const handleBlinkitOrder = (e: React.MouseEvent) => {
+    const handleBigBasketOrder = (e: React.MouseEvent) => {
         e.stopPropagation();
-        alert(`Redirecting to Blinkit to order: ${recipe.missingIngredients.join(', ')}`);
+        // Open BigBasket with search for missing ingredients
+        const searchQuery = recipe.missingIngredients.join(' ');
+        window.open(`https://www.bigbasket.com/ps/?q=${encodeURIComponent(searchQuery)}`, '_blank');
     };
 
     const handleSave = (e: React.MouseEvent) => {
@@ -226,29 +228,31 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, onCook, expanded, onTog
                 {/* Save Button */}
                 <button
                     onClick={handleSave}
-                    className={`absolute top-3 left-3 z-20 p-2.5 rounded-full backdrop-blur-md border transition-all duration-300 group/save ${isSaved
-                        ? 'bg-primary-500 text-white border-primary-400 shadow-[0_0_15px_rgba(249,115,22,0.5)] scale-110'
+                    className={`absolute top-3 left-3 z-20 px-3 py-1.5 rounded-full backdrop-blur-md border transition-all duration-300 flex items-center gap-1.5 text-xs font-medium group/save ${isSaved
+                        ? 'bg-primary-500 text-white border-primary-400 shadow-[0_0_15px_rgba(249,115,22,0.5)] scale-105'
                         : 'bg-slate-900/60 text-slate-200 border-white/10 hover:bg-slate-900/80 hover:scale-105'
                         }`}
                     aria-label={isSaved ? "Unsave recipe" : "Save recipe"}
                 >
                     <Bookmark
-                        size={18}
+                        size={14}
                         className={`transition-transform duration-300 ${isSaved ? 'scale-100' : 'group-hover/save:scale-110'}`}
                         fill={isSaved ? "currentColor" : "none"}
                     />
+                    <span>{isSaved ? 'Saved' : 'Save'}</span>
                 </button>
 
                 {/* Share Button */}
                 <button
                     onClick={handleNativeShare}
-                    className="absolute top-3 left-14 z-20 p-2.5 rounded-full backdrop-blur-md border transition-all duration-300 bg-slate-900/60 text-slate-200 border-white/10 hover:bg-blue-500/80 hover:border-blue-400/50 hover:scale-105 hover:text-white group/share"
+                    className="absolute top-3 left-[5.5rem] z-20 px-3 py-1.5 rounded-full backdrop-blur-md border transition-all duration-300 bg-slate-900/60 text-slate-200 border-white/10 hover:bg-blue-500/80 hover:border-blue-400/50 hover:scale-105 hover:text-white flex items-center gap-1.5 text-xs font-medium group/share"
                     aria-label="Share recipe"
                 >
                     <Share2
-                        size={18}
+                        size={14}
                         className="transition-transform duration-300 group-hover/share:scale-110"
                     />
+                    <span>Share</span>
                 </button>
 
                 {/* AI Food Stylist Button (Magic Wand) */}
@@ -257,13 +261,14 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, onCook, expanded, onTog
                         e.stopPropagation();
                         setShowStylistOverlay(true);
                     }}
-                    className="absolute top-3 left-[6.5rem] z-20 p-2.5 rounded-full backdrop-blur-md border transition-all duration-300 bg-slate-900/60 text-slate-200 border-white/10 hover:bg-purple-500/80 hover:border-purple-400/50 hover:scale-105 hover:text-white group/wand"
+                    className="absolute top-3 left-[10rem] z-20 px-3 py-1.5 rounded-full backdrop-blur-md border transition-all duration-300 bg-slate-900/60 text-slate-200 border-white/10 hover:bg-purple-500/80 hover:border-purple-400/50 hover:scale-105 hover:text-white flex items-center gap-1.5 text-xs font-medium group/wand"
                     aria-label="AI Food Stylist"
                 >
                     <Wand2
-                        size={18}
+                        size={14}
                         className="transition-transform duration-300 group-hover/wand:scale-110 group-hover/wand:rotate-12"
                     />
+                    <span>Style</span>
                 </button>
 
                 {/* Floating Savings Badge - Prominent Money Display */}
@@ -369,10 +374,10 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, onCook, expanded, onTog
                                         ))}
                                     </div>
                                     <button
-                                        onClick={handleBlinkitOrder}
-                                        className="w-full py-2.5 bg-yellow-400/90 text-black font-bold text-xs rounded-xl flex items-center justify-center gap-2 hover:bg-yellow-300 transition-colors shadow-lg shadow-yellow-400/20"
+                                        onClick={handleBigBasketOrder}
+                                        className="w-full py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 hover:from-green-400 hover:to-emerald-500 transition-all shadow-lg shadow-green-500/30"
                                     >
-                                        <ShoppingCart size={14} /> Get items via Blinkit
+                                        <ShoppingCart size={14} /> Get items via BigBasket
                                     </button>
                                 </>
                             )}

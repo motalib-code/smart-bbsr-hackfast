@@ -70,13 +70,87 @@
         background-color: #020617;
         color: #f8fafc;
         -webkit-tap-highlight-color: transparent;
+        font-size: 16px; /* Improved base font size for accessibility */
       }
+      
+      /* Enhanced glass panels with better contrast */
       .glass-panel {
-        background: rgba(15, 23, 42, 0.3);
+        background: rgba(15, 23, 42, 0.4);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+      }
+
+      /* Accessibility improvements */
+      .focus-visible {
+        outline: 3px solid #f97316;
+        outline-offset: 2px;
+      }
+
+      /* High contrast mode support */
+      @media (prefers-contrast: high) {
+        .glass-panel {
+          background: rgba(15, 23, 42, 0.8);
+          border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        body {
+          background-color: #000000;
+        }
+      }
+
+      /* Reduced motion support */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* Age-group specific styles */
+      .simple-mode {
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      
+      .simple-mode .glass-panel {
+        background: rgba(15, 23, 42, 0.6);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .kids-mode {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      /* Better touch targets */
+      .touch-target {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 12px;
+      }
+
+      /* Enhanced readability */
+      .readable-text {
+        font-size: 16px;
+        line-height: 1.5;
+        letter-spacing: 0.025em;
+      }
+
+      /* Color blind friendly indicators */
+      .status-fresh { border-left: 4px solid #10b981; }
+      .status-use-soon { border-left: 4px solid #f59e0b; }
+      .status-spoiling { border-left: 4px solid #ef4444; }
+
+      /* Voice feedback visual indicator */
+      .voice-active {
+        animation: pulse-ring 1.5s infinite;
+      }
+
+      @keyframes pulse-ring {
+        0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
       }
       .glass-card {
         background: rgba(30, 41, 59, 0.25);

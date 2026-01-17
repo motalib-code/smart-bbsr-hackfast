@@ -26,12 +26,18 @@ export type HealthFilter = 'None' | 'Diabetic Friendly' | 'Heart Healthy (Low Oi
 
 export type ChefPersona = 'Professional' | 'Desi Dadi' | 'Hostel Bro' | 'Regional Expert' | 'Budget Cook' | 'Ayurvedic Healer';
 
+export type MealType = 'Any' | 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks';
+
 export interface Ingredient {
   name: string;
   category: string;
   quantityEstimate: string;
   freshness: Freshness; // AR Expiry Feature
   selected: boolean;
+  // Confirmation workflow fields
+  isSuggested?: boolean; // True if AI guessed this from container/bag
+  confidenceScore?: number; // 0.0-1.0 confidence level
+  reasoning?: string; // Why AI thinks this is the ingredient
 }
 
 export interface RecipeStep {
